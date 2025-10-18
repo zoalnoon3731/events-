@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام حجز تذاكر الأحداث</title>
+    <style>
+        /* Reset وتنسيقات عامة */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f39c12;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --dark-color: #2c3e50;
+            --light-color: #ecf0f1;
+            --text-color: #333;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: #f8f9fa;
+            direction: rtl;
+        }
+
+        /* التنقل */
+        .navbar {
+            background: white;
+            box-shadow: var(--box-shadow);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .logo {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: var(--text-color);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            color: var(--primary-color);
+        }
+
+        /* المحتوى الرئيسي */
+        .container {
+            max-width: 1200px;
+            margin: 100px auto 50px;
+            padding: 0 20px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 0;
+            background: linear-gradient(135deg, var(--primary-color), #667eea);
+            color: white;
+            border-radius: var(--border-radius);
+            margin-bottom: 3rem;
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        /* الأزرار */
+        .btn-primary {
+            background: var(--secondary-color);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: var(--border-radius);
+            text-decoration: none;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-block;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* نماذج */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        /* شبكة العناصر */
+        .grid {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        /* البطاقات */
+        .card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .card-footer {
+            background: var(--light-color);
+            padding: 1rem 1.5rem;
+            text-align: center;
+        }
+
+        /* الباركود */
+        .barcode {
+            text-align: center;
+            padding: 2rem;
+            background: white;
+            border: 2px dashed #ddd;
+            border-radius: var(--border-radius);
+            font-family: 'Courier New', monospace;
+            font-size: 2rem;
+            letter-spacing: 5px;
+            font-weight: bold;
+            margin: 1rem 0;
+        }
+
+        /* التنبيهات */
+        .alert {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin-bottom: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* صفحة الأحداث */
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-header h2 {
+            color: var(--dark-color);
+            margin-bottom: 1rem;
+        }
+
+        .event-card .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .event-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .event-badge.available {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .event-badge.sold-out {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .event-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-icon {
+            font-size: 1.2rem;
+        }
+
+        /* صفحة الحجز */
+        .booking-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        .payment-summary {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            margin: 1rem 0;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .summary-item.total {
+            border-top: 2px solid var(--primary-color);
+            padding-top: 0.5rem;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* صفحة التذكرة */
+        .ticket {
+            max-width: 600px;
+            margin: 2rem auto;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            background: white;
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            background: rgba(0,0,0,0.05);
+            border-bottom: 2px dashed #ddd;
+        }
+
+        .ticket-logo {
+            font-size: 3rem;
+        }
+
+        .ticket-title h2 {
+            margin: 0;
+            color: inherit;
+        }
+
+        .ticket-title p {
+            margin: 0.5rem 0 0 0;
+            opacity: 0.8;
+        }
+
+        .ticket-number {
+            background: rgba(0,0,0,0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .ticket-body {
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .ticket-info {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .info-group h4 {
+            margin-bottom: 0.5rem;
+            color: inherit;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+            padding-bottom: 0.5rem;
+        }
+
+        .info-group p {
+            margin: 0.25rem 0;
+        }
+
+        .ticket-barcode {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .barcode-number {
+            font-family: 'Courier New', monospace;
+            margin: 0;
+        }
+
+        .ticket-footer {
+            padding: 1.5rem;
+            background: rgba(0,0,0,0.05);
+            border-top: 2px dashed #ddd;
+        }
+
+        .ticket-notes h4 {
+            margin-bottom: 1rem;
+            color: inherit;
+        }
+
+        .ticket-notes ul {
+            margin: 0;
+            padding-right: 1rem;
+        }
+
+        .ticket-notes li {
+            margin-bottom: 0.5rem;
+        }
+
+        .status-confirmed {
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .ticket-success {
+            margin-bottom: 2rem;
+        }
+
+        .action-buttons {
+            text-align: center;
+            margin-top: 2rem;
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* صفحة تذاكري */
+        .user-tickets-grid {
+            display: grid;
+            gap: 2rem;
+        }
+
+        .ticket-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+
+        .ticket-card-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ticket-card-body {
+            padding: 1.5rem;
+        }
+
+        .ticket-card-actions {
+            padding: 1rem 1.5rem;
+            background: var(--light-color);
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        /* لوحة التحكم */
+        .admin-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 1rem 2rem;
+            border: none;
+            background: #f8f9fa;
+            border-radius: var(--border-radius) var(--border-radius) 0 0;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .tab-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .event-admin-card {
+            margin-bottom: 1rem;
+        }
+
+        .event-admin-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .info-item {
+            padding: 0.5rem 0;
+        }
+
+        .capacity.full {
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-edit, .btn-delete, .btn-view, .btn-cancel {
+            padding: 0.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn-edit { background: #3498db; color: white; }
+        .btn-delete { background: #e74c3c; color: white; }
+        .btn-view { background: #27ae60; color: white; }
+        .btn-cancel { background: #f39c12; color: white; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-top: 1rem;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+        }
+
+        .chart-bar {
+            margin-bottom: 1rem;
+        }
+
+        .bar-label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .bar-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            overflow: hidden;
+            height: 30px;
+        }
+
+        .bar-fill {
+            background: var(--primary-color);
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding: 0 1rem;
+            transition: width 0.3s ease;
+        }
+
+        .bar-text {
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1.5rem;
+            border-top: 1px solid #ddd;
+            text-align: left;
+        }
+
+        .close {
+            font-size: 2rem;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .status-confirmed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-cancelled {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        /* الاستجابة للشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .nav-menu {
+                gap: 1rem;
+            }
+            
+            .hero h2 {
+                font-size: 2rem;
+            }
+            
+            .container {
+                margin-top: 80px;
+            }
+            
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .booking-layout {
+                grid-template-columns: 1fr;
+            }
+            
+            .ticket-body {
+                grid-template-columns: 1fr;
+            }
+            
+            .ticket-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .admin-tabs {
+                flex-direction: column;
+            }
+            
+            .tab-btn {
+                border-radius: var(--border-radius);
+            }
+            
+            .tab-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        @media print {
+            .navbar, .action-buttons {
+                display: none !important;
+            }
+            
+            .ticket {
+                box-shadow: none;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- شريط التنقل -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="logo">🎫 TicketSystem</h1>
+            <ul class="nav-menu">
+                <li><a href="#" onclick="showPage('home')" id="nav-home">الرئيسية</a></li>
+                <li><a href="#" onclick="showPage('events')" id="nav-events">الأحداث</a></li>
+                <li><a href="#" onclick="showPage('my-tickets')" id="nav-my-tickets">تذاكري</a></li>
+                <li><a href="#" onclick="showPage('admin')" id="nav-admin">لوحة التحكم</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="container">
+        <!-- الصفحة الرئيسية -->
+        <div id="page-home" class="page-content">
+            <section class="hero">
+                <h2>نظام حجز تذاكر الأحداث</h2>
+                <p>احجز تذكرتك لأي حدث بسهولة وأمان</p>
+                <button class="btn-primary" onclick="showPage('events')">استعرض الأحداث</button>
+            </section>
+
+            <section class="features">
+                <div class="feature-card">
+                    <h3>🎪 أحداث متنوعة</h3>
+                    <p>مجموعة واسعة من الأحداث والحفلات</p>
+                </div>
+                <div class="feature-card">
+                    <h3>📱 تذاكر رقمية</h3>
+                    <p>تذاكر برمز باركود فريد لكل حجز</p>
+                </div>
+                <div class="feature-card">
+                    <h3>⚙️ تخصيص كامل</h3>
+                    <p>إدارة وتخصيص كل حدث حسب رغبتك</p>
+                </div>
+            </section>
+        </div>
+
+        <!-- صفحة الأحداث -->
+        <div id="page-events" class="page-content" style="display: none;">
+            <div class="page-header">
+                <h2>جميع الأحداث المتاحة</h2>
+                <p>اختر الحدث الذي تود حضوره واحجز تذكرتك الآن</p>
+            </div>
+
+            <div id="events-list" class="grid grid-2">
+                <!-- سيتم تحميل الأحداث ديناميكياً -->
+            </div>
+
+            <div id="no-events" class="alert alert-info" style="display: none;">
+                لا توجد أحداث متاحة حالياً
+            </div>
+        </div>
+
+        <!-- صفحة الحجز -->
+        <div id="page-booking" class="page-content" style="display: none;">
+            <div id="booking-container">
+                <!-- سيتم تحميل نموذج الحجز ديناميكياً -->
+            </div>
+        </div>
+
+        <!-- صفحة التذكرة -->
+        <div id="page-ticket" class="page-content" style="display: none;">
+            <div id="ticket-container">
+                <!-- سيتم تحميل التذكرة ديناميكياً -->
+            </div>
+
+            <div class="action-buttons">
+                <button onclick="window.print()" class="btn-primary">🖨️ طباعة التذكرة</button>
+                <button onclick="downloadTicketAsPDF()" class="btn-primary">📥 تحميل PDF</button>
+                <button onclick="showPage('events')" class="btn-primary">🎪 أحداث أخرى</button>
+                <button onclick="showPage('my-tickets')" class="btn-primary">📋 تذاكري</button>
+            </div>
+        </div>
+
+        <!-- صفحة تذاكري -->
+        <div id="page-my-tickets" class="page-content" style="display: none;">
+            <div class="page-header">
+                <h2>تذاكري المحجوزة</h2>
+                <p>عرض جميع التذاكر التي قمت بحجزها</p>
+            </div>
+
+            <div id="my-tickets-list" class="user-tickets-grid">
+                <!-- سيتم تحميل التذاكر ديناميكياً -->
+            </div>
+
+            <div id="no-tickets" class="alert alert-info" style="display: none;">
+                لم تقم بحجز أي تذاكر حتى الآن
+            </div>
+        </div>
+
+        <!-- لوحة التحكم -->
+        <div id="page-admin" class="page-content" style="display: none;">
+            <div class="admin-header">
+                <h2>لوحة تحكم المسؤول</h2>
+                <p>إدارة الأحداث والتذاكر والإحصائيات</p>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="openTab('events-tab')">📅 إدارة الأحداث</button>
+                <button class="tab-btn" onclick="openTab('tickets-tab')">🎫 التذاكر المحجوزة</button>
+                <button class="tab-btn" onclick="openTab('stats-tab')">📊 الإحصائيات</button>
+            </div>
+
+            <!-- تبويب إدارة الأحداث -->
+            <div id="events-tab" class="tab-content active">
+                <div class="tab-header">
+                    <h3>إدارة الأحداث</h3>
+                    <button class="btn-primary" onclick="showEventModal()">➕ إضافة حدث جديد</button>
+                </div>
+                <div id="admin-events-list">
+                    <!-- سيتم تحميل الأحداث ديناميكياً -->
+                </div>
+            </div>
+
+            <!-- تبويب التذاكر -->
+            <div id="tickets-tab" class="tab-content">
+                <div class="tab-header">
+                    <h3>التذاكر المحجوزة</h3>
+                </div>
+                <div class="table-container">
+                    <table class="table" id="tickets-table">
+                        <thead>
+                            <tr>
+                                <th>رقم التذكرة</th>
+                                <th>الحدث</th>
+                                <th>اسم العميل</th>
+                                <th>البريد</th>
+                                <th>تاريخ الحجز</th>
+                                <th>الحالة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tickets-list">
+                            <!-- سيتم تحميل التذاكر ديناميكياً -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- تبويب الإحصائيات -->
+            <div id="stats-tab" class="tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>إجمالي الأحداث</h3>
+                        <div class="stat-number" id="total-events">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>إجمالي التذاكر</h3>
+                        <div class="stat-number" id="total-tickets">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>إجمالي الإيرادات</h3>
+                        <div class="stat-number" id="total-revenue">0 ج.م</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>متوسط الحضور</h3>
+                        <div class="stat-number" id="attendance-rate">0%</div>
+                    </div>
+                </div>
+
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <h4>الأحداث الأكثر شعبية</h4>
+                        <div id="popular-events-chart">
+                            <!-- سيتم تحميل الرسم البياني ديناميكياً -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- نموذج إضافة/تعديل حدث -->
+        <div id="event-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="event-modal-title">إضافة حدث جديد</h3>
+                    <span class="close" onclick="closeEventModal()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <form id="event-form">
+                        <input type="hidden" id="event-id">
+                        <div class="form-group">
+                            <label class="form-label">اسم الحدث</label>
+                            <input type="text" class="form-control" id="event-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">وصف الحدث</label>
+                            <textarea class="form-control" id="event-description" rows="3" required></textarea>
+                        </div>
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label class="form-label">التاريخ</label>
+                                <input type="date" class="form-control" id="event-date" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">الوقت</label>
+                                <input type="time" class="form-control" id="event-time" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">المكان</label>
+                            <input type="text" class="form-control" id="event-location" required>
+                        </div>
+                        <div class="grid grid-2">
+                            <div class="form-group">
+                                <label class="form-label">السعر (ج.م)</label>
+                                <input type="number" class="form-control" id="event-price" min="0" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">السعة</label>
+                                <input type="number" class="form-control" id="event-capacity" min="1" required>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-primary" onclick="saveEvent()">حفظ</button>
+                    <button type="button" class="btn-secondary" onclick="closeEventModal()">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // نظام تخزين البيانات
+        class TicketSystem {
+            constructor() {
+                this.events = JSON.parse(localStorage.getItem('events')) || [];
+                this.tickets = JSON.parse(localStorage.getItem('tickets')) || [];
+                this.currentUser = JSON.parse(localStorage.getItem('currentUser')) || { email: '' };
+                this.init();
+            }
+
+            init() {
+                // إضافة بيانات تجريبية إذا لم تكن موجودة
+                if (this.events.length === 0) {
+                    this.addSampleEvents();
+                }
+            }
+
+            addSampleEvents() {
+                const sampleEvents = [
+                    {
+                        id: this.generateId(),
+                        name: "حفلة موسيقية صيفية",
+                        description: "أفضل الحفلات الموسيقية مع أشهر الفنانين",
+                        date: "2024-03-15",
+                        time: "20:00",
+                        location: "مسرح المدينة",
+                        price: 150,
+                        capacity: 500,
+                        available: 500
+                    },
+                    {
+                        id: this.generateId(),
+                        name: "مؤتمر التكنولوجيا",
+                        description: "أحدث الابتكارات في عالم التكنولوجيا",
+                        date: "2024-03-20",
+                        time: "10:00",
+                        location: "مركز المؤتمرات",
+                        price: 200,
+                        capacity: 300,
+                        available: 300
+                    }
+                ];
+                
+                this.events = sampleEvents;
+                this.saveEvents();
+            }
+
+            // توليد ID عشوائي
+            generateId() {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2);
+            }
+
+            // توليد باركود عشوائي
+            generateBarcode() {
+                const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                let barcode = '';
+                for (let i = 0; i < 12; i++) {
+                    barcode += chars.charAt(Math.floor(Math.random() * chars.length));
+                }
+                return barcode;
+            }
+
+            // حفظ البيانات في localStorage
+            saveEvents() {
+                localStorage.setItem('events', JSON.stringify(this.events));
+            }
+
+            saveTickets() {
+                localStorage.setItem('tickets', JSON.stringify(this.tickets));
+            }
+
+            setCurrentUser(email) {
+                this.currentUser = { email };
+                localStorage.setItem('currentUser', JSON.stringify(this.currentUser));
+            }
+
+            // إدارة الأحداث
+            addEvent(eventData) {
+                const event = {
+                    id: this.generateId(),
+                    ...eventData,
+                    available: eventData.capacity
+                };
+                this.events.push(event);
+                this.saveEvents();
+                return event;
+            }
+
+            getEvent(id) {
+                return this.events.find(event => event.id === id);
+            }
+
+            updateEvent(id, eventData) {
+                const index = this.events.findIndex(event => event.id === id);
+                if (index !== -1) {
+                    this.events[index] = { ...this.events[index], ...eventData };
+                    this.saveEvents();
+                    return true;
+                }
+                return false;
+            }
+
+            deleteEvent(id) {
+                this.events = this.events.filter(event => event.id !== id);
+                this.saveEvents();
+            }
+
+            // إدارة التذاكر
+            bookTicket(eventId, customerInfo) {
+                const event = this.getEvent(eventId);
+                if (!event || event.available <= 0) {
+                    return null;
+                }
+
+                const ticket = {
+                    id: this.generateId(),
+                    eventId: eventId,
+                    barcode: this.generateBarcode(),
+                    customerName: customerInfo.name,
+                    customerEmail: customerInfo.email,
+                    customerPhone: customerInfo.phone,
+                    bookingDate: new Date().toISOString(),
+                    status: 'confirmed',
+                    price: event.price,
+                    paymentMethod: customerInfo.paymentMethod || 'بطاقة ائتمان'
+                };
+
+                event.available--;
+                this.tickets.push(ticket);
+                
+                this.saveEvents();
+                this.saveTickets();
+
+                // حفظ المستخدم الحالي
+                this.setCurrentUser(customerInfo.email);
+
+                return ticket;
+            }
+
+            getTicket(id) {
+                return this.tickets.find(ticket => ticket.id === id);
+            }
+
+            getUserTickets(email) {
+                return this.tickets.filter(ticket => ticket.customerEmail === email);
+            }
+
+            getEventTickets(eventId) {
+                return this.tickets.filter(ticket => ticket.eventId === eventId);
+            }
+        }
+
+        // تهيئة النظام
+        const ticketSystem = new TicketSystem();
+
+        // وظائف المساعدة
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('ar-EG', options);
+        }
+
+        function formatCurrency(amount) {
+            return amount.toLocaleString('ar-EG') + ' ج.م';
+        }
+
+        function showAlert(message, type = 'success') {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            document.querySelector('.container').prepend(alertDiv);
+            
+            setTimeout(() => {
+                alertDiv.remove();
+            }, 5000);
+        }
+
+        // إدارة الصفحات
+        function showPage(pageName, params = {}) {
+            console.log('عرض الصفحة:', pageName, 'مع المعاملات:', params);
+            
+            // إخفاء جميع الصفحات
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.style.display = 'none';
+            });
+
+            // إلغاء تنشيط جميع عناصر التنقل
+            document.querySelectorAll('.nav-menu a').forEach(link => {
+                link.classList.remove('active');
+            });
+
+            // عرض الصفحة المطلوبة
+            const targetPage = document.getElementById(`page-${pageName}`);
+            if (targetPage) {
+                targetPage.style.display = 'block';
+                
+                // تنشيط عنصر التنقل
+                const navElement = document.getElementById(`nav-${pageName}`);
+                if (navElement) {
+                    navElement.classList.add('active');
+                }
+
+                // تحميل محتوى الصفحة
+                switch(pageName) {
+                    case 'home':
+                        break;
+                    case 'events':
+                        loadEventsPage();
+                        break;
+                    case 'booking':
+                        loadBookingPage(params.eventId);
+                        break;
+                    case 'ticket':
+                        loadTicketPage(params.ticketId);
+                        break;
+                    case 'my-tickets':
+                        loadMyTicketsPage();
+                        break;
+                    case 'admin':
+                        loadAdminPage();
+                        break;
+                }
+            } else {
+                console.error('الصفحة غير موجودة:', pageName);
+            }
+        }
+
+        // تحميل صفحة الأحداث
+        function loadEventsPage() {
+            console.log('تحميل صفحة الأحداث...');
+            const eventsList = document.getElementById('events-list');
+            const noEvents = document.getElementById('no-events');
+            const events = ticketSystem.events;
+
+            console.log('عدد الأحداث:', events.length);
+
+            if (events.length === 0) {
+                eventsList.style.display = 'none';
+                noEvents.style.display = 'block';
+                return;
+            }
+
+            eventsList.innerHTML = events.map(event => `
+                <div class="card event-card">
+                    <div class="card-header">
+                        <h3>${event.name}</h3>
+                        <span class="event-badge ${event.available > 0 ? 'available' : 'sold-out'}">
+                            ${event.available > 0 ? 'متاح' : 'مكتمل'}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <p class="event-description">${event.description}</p>
+                        <div class="event-details">
+                            <div class="detail-item">
+                                <span class="detail-icon">📅</span>
+                                <span>${formatDate(event.date)}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">🕒</span>
+                                <span>${event.time}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">📍</span>
+                                <span>${event.location}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">💰</span>
+                                <span>${formatCurrency(event.price)}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">👥</span>
+                                <span>${event.available} / ${event.capacity} مقاعد</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        ${event.available > 0 ? 
+                            `<button class="btn-primary" onclick="bookEvent('${event.id}')">احجز الآن</button>` : 
+                            `<button class="btn-primary" disabled>مكتمل</button>`
+                        }
+                    </div>
+                </div>
+            `).join('');
+
+            console.log('تم تحميل الأحداث بنجاح');
+        }
+
+        // بدء عملية الحجز
+        function bookEvent(eventId) {
+            console.log('بدء حجز الحدث:', eventId);
+            showPage('booking', { eventId: eventId });
+        }
+
+        // تحميل صفحة الحجز
+        function loadBookingPage(eventId) {
+            console.log('تحميل صفحة الحجز للحدث:', eventId);
+            const bookingContainer = document.getElementById('booking-container');
+            
+            if (!eventId) {
+                bookingContainer.innerHTML = `
+                    <div class="alert alert-danger">
+                        حدث خطأ في تحميل صفحة الحجز
+                    </div>
+                    <button class="btn-primary" onclick="showPage('events')">العودة إلى الأحداث</button>
+                `;
+                return;
+            }
+
+            const event = ticketSystem.getEvent(eventId);
+            if (!event) {
+                bookingContainer.innerHTML = `
+                    <div class="alert alert-danger">
+                        الحدث غير موجود أو تم حذفه
+                    </div>
+                    <button class="btn-primary" onclick="showPage('events')">العودة إلى الأحداث</button>
+                `;
+                return;
+            }
+
+            if (event.available <= 0) {
+                bookingContainer.innerHTML = `
+                    <div class="alert alert-danger">
+                        عذراً، لا توجد مقاعد متاحة لهذا الحدث
+                    </div>
+                    <button class="btn-primary" onclick="showPage('events')">العودة إلى الأحداث</button>
+                `;
+                return;
+            }
+
+            bookingContainer.innerHTML = `
+                <div class="booking-layout">
+                    <div class="event-summary">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>ملخص الحدث</h3>
+                            </div>
+                            <div class="card-body">
+                                <h4>${event.name}</h4>
+                                <p>${event.description}</p>
+                                <div class="event-details">
+                                    <div class="detail-item">
+                                        <span class="detail-icon">📅</span>
+                                        <span>${formatDate(event.date)}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-icon">🕒</span>
+                                        <span>${event.time}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-icon">📍</span>
+                                        <span>${event.location}</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-icon">💰</span>
+                                        <span>${formatCurrency(event.price)}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="booking-form">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>معلومات الحجز</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="booking-form">
+                                    <div class="form-group">
+                                        <label class="form-label">الاسم الكامل</label>
+                                        <input type="text" class="form-control" id="customer-name" required>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">البريد الإلكتروني</label>
+                                        <input type="email" class="form-control" id="customer-email" required>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label class="form-label">رقم الهاتف</label>
+                                        <input type="tel" class="form-control" id="customer-phone" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">طريقة الدفع</label>
+                                        <select class="form-control" id="payment-method" required>
+                                            <option value="بطاقة ائتمان">بطاقة ائتمان</option>
+                                            <option value="محفظة إلكترونية">محفظة إلكترونية</option>
+                                            <option value="تحويل بنكي">تحويل بنكي</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="payment-summary">
+                                        <h4>تفاصيل الدفع</h4>
+                                        <div class="summary-item">
+                                            <span>سعر التذكرة:</span>
+                                            <span>${formatCurrency(event.price)}</span>
+                                        </div>
+                                        <div class="summary-item">
+                                            <span>الضريبة:</span>
+                                            <span>${formatCurrency(event.price * 0.15)}</span>
+                                        </div>
+                                        <div class="summary-item total">
+                                            <span>المجموع:</span>
+                                            <span>${formatCurrency(event.price * 1.15)}</span>
+                                        </div>
+                                    </div>
+
+                                    <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem;">
+                                        تأكيد الحجز والدفع
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // معالجة نموذج الحجز
+            document.getElementById('booking-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const customerInfo = {
+                    name: document.getElementById('customer-name').value,
+                    email: document.getElementById('customer-email').value,
+                    phone: document.getElementById('customer-phone').value,
+                    paymentMethod: document.getElementById('payment-method').value
+                };
+
+                console.log('معلومات الحجز:', customerInfo);
+
+                // حجز التذكرة
+                const ticket = ticketSystem.bookTicket(eventId, customerInfo);
+
+                if (ticket) {
+                    console.log('تم حجز التذكرة بنجاح:', ticket);
+                    showPage('ticket', { ticketId: ticket.id });
+                    showAlert('تم حجز التذكرة بنجاح!', 'success');
+                } else {
+                    console.error('فشل في حجز التذكرة');
+                    showAlert('حدث خطأ في الحجز، يرجى المحاولة مرة أخرى', 'danger');
+                }
+            });
+
+            console.log('تم تحميل صفحة الحجز بنجاح');
+        }
+
+        // تحميل صفحة التذكرة
+        function loadTicketPage(ticketId) {
+            console.log('تحميل صفحة التذكرة:', ticketId);
+            const ticketContainer = document.getElementById('ticket-container');
+            
+            let ticket;
+            
+            if (ticketId) {
+                ticket = ticketSystem.getTicket(ticketId);
+            }
+
+            if (!ticket) {
+                ticketContainer.innerHTML = `
+                    <div class="alert alert-danger">
+                        التذكرة غير موجودة
+                    </div>
+                `;
+                return;
+            }
+
+            const event = ticketSystem.getEvent(ticket.eventId);
+
+            ticketContainer.innerHTML = `
+                <div class="ticket-success">
+                    <div class="alert alert-success">
+                        <h3>🎉 تم تأكيد حجزك بنجاح!</h3>
+                        <p>تم إرسال التذكرة إلى بريدك الإلكتروني</p>
+                    </div>
+                </div>
+
+                <div class="ticket">
+                    <div class="ticket-header">
+                        <div class="ticket-logo">🎫</div>
+                        <div class="ticket-title">
+                            <h2>تذكرة ${event.name}</h2>
+                            <p>${event.location}</p>
+                        </div>
+                        <div class="ticket-number">
+                            #${ticket.id.slice(-8).toUpperCase()}
+                        </div>
+                    </div>
+
+                    <div class="ticket-body">
+                        <div class="ticket-info">
+                            <div class="info-group">
+                                <h4>معلومات الحضور</h4>
+                                <p><strong>الاسم:</strong> ${ticket.customerName}</p>
+                                <p><strong>البريد:</strong> ${ticket.customerEmail}</p>
+                                <p><strong>الهاتف:</strong> ${ticket.customerPhone}</p>
+                            </div>
+
+                            <div class="info-group">
+                                <h4>تفاصيل الحدث</h4>
+                                <p><strong>التاريخ:</strong> ${formatDate(event.date)}</p>
+                                <p><strong>الوقت:</strong> ${event.time}</p>
+                                <p><strong>المكان:</strong> ${event.location}</p>
+                            </div>
+
+                            <div class="info-group">
+                                <h4>معلومات الدفع</h4>
+                                <p><strong>طريقة الدفع:</strong> ${ticket.paymentMethod}</p>
+                                <p><strong>المبلغ:</strong> ${formatCurrency(ticket.price)}</p>
+                                <p><strong>تاريخ الحجز:</strong> ${formatDate(ticket.bookingDate)}</p>
+                            </div>
+                        </div>
+
+                        <div class="ticket-barcode">
+                            <div class="barcode">${ticket.barcode}</div>
+                            <p class="barcode-number">${ticket.barcode}</p>
+                            <p><small>باركود التذكرة</small></p>
+                        </div>
+                    </div>
+
+                    <div class="ticket-footer">
+                        <div class="ticket-notes">
+                            <h4>تعليمات مهمة:</h4>
+                            <ul>
+                                <li>يرجى الحضور قبل موعد الحدث بـ 30 دقيقة</li>
+                                <li>احفظ هذه التذكرة وعرضها عند الدخول</li>
+                                <li>التذكرة قابلة للمسح الضوئي مرة واحدة فقط</li>
+                                <li>يجب إبراز بطاقة الهوية مع التذكرة</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            console.log('تم تحميل صفحة التذكرة بنجاح');
+        }
+
+        // تحميل صفحة تذاكري
+        function loadMyTicketsPage() {
+            console.log('تحميل صفحة تذاكري...');
+            const ticketsList = document.getElementById('my-tickets-list');
+            const noTickets = document.getElementById('no-tickets');
+            
+            const userEmail = ticketSystem.currentUser.email;
+            const userTickets = ticketSystem.getUserTickets(userEmail);
+
+            console.log('عدد تذاكر المستخدم:', userTickets.length);
+
+            if (userTickets.length === 0) {
+                ticketsList.style.display = 'none';
+                noTickets.style.display = 'block';
+                return;
+            }
+
+            ticketsList.innerHTML = userTickets.map(ticket => {
+                const event = ticketSystem.getEvent(ticket.eventId);
+                return `
+                    <div class="ticket-card">
+                        <div class="ticket-card-header">
+                            <h4>${event.name}</h4>
+                            <span class="status-badge status-${ticket.status}">
+                                ${ticket.status === 'confirmed' ? 'مؤكدة' : 'ملغية'}
+                            </span>
+                        </div>
+                        <div class="ticket-card-body">
+                            <div class="event-details">
+                                <div class="detail-item">
+                                    <span class="detail-icon">📅</span>
+                                    <span>${formatDate(event.date)} - ${event.time}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-icon">📍</span>
+                                    <span>${event.location}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-icon">💰</span>
+                                    <span>${formatCurrency(ticket.price)}</span>
+                                </div>
+                                <div class="detail-item">
+                                    <span class="detail-icon">🧾</span>
+                                    <span>طريقة الدفع: ${ticket.paymentMethod}</span>
+                                </div>
+                            </div>
+                            <div class="barcode">
+                                ${ticket.barcode}
+                            </div>
+                            <p><small>باركود التذكرة: ${ticket.barcode}</small></p>
+                        </div>
+                        <div class="ticket-card-actions">
+                            <button class="btn-primary" onclick="viewTicket('${ticket.id}')">عرض التذكرة</button>
+                            <button class="btn-secondary" onclick="downloadTicket('${ticket.id}')">تحميل PDF</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            console.log('تم تحميل تذاكري بنجاح');
+        }
+
+        function viewTicket(ticketId) {
+            console.log('عرض التذكرة:', ticketId);
+            showPage('ticket', { ticketId: ticketId });
+        }
+
+        function downloadTicketAsPDF() {
+            // في التطبيق الحقيقي، نستخدم مكتبة مثل jsPDF
+            alert('في التطبيق الحقيقي، ستتم إضافة خاصية تحميل التذكرة كـ PDF');
+        }
+
+        function downloadTicket(ticketId) {
+            // في التطبيق الحقيقي، نستخدم مكتبة مثل jsPDF
+            alert('سيتم تحميل التذكرة كـ PDF - هذه الخاصية قيد التطوير');
+        }
+
+        // إدارة لوحة التحكم
+        class AdminPanel {
+            constructor() {
+                this.currentTab = 'events-tab';
+                this.init();
+            }
+
+            init() {
+                this.loadEvents();
+                this.loadTickets();
+                this.loadStats();
+            }
+
+            loadEvents() {
+                const eventsList = document.getElementById('admin-events-list');
+                const events = ticketSystem.events;
+
+                if (events.length === 0) {
+                    eventsList.innerHTML = '<div class="alert alert-info">لا توجد أحداث</div>';
+                    return;
+                }
+
+                eventsList.innerHTML = events.map(event => `
+                    <div class="card event-admin-card">
+                        <div class="card-header">
+                            <h4>${event.name}</h4>
+                            <div class="event-actions">
+                                <button class="btn-edit" onclick="editEvent('${event.id}')">✏️</button>
+                                <button class="btn-delete" onclick="deleteEvent('${event.id}')">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="event-admin-info">
+                                <div class="info-item">
+                                    <strong>التاريخ:</strong> ${formatDate(event.date)}
+                                </div>
+                                <div class="info-item">
+                                    <strong>المكان:</strong> ${event.location}
+                                </div>
+                                <div class="info-item">
+                                    <strong>السعر:</strong> ${formatCurrency(event.price)}
+                                </div>
+                                <div class="info-item">
+                                    <strong>المقاعد:</strong> 
+                                    <span class="capacity ${event.available === 0 ? 'full' : ''}">
+                                        ${event.available} / ${event.capacity}
+                                    </span>
+                                </div>
+                                <div class="info-item">
+                                    <strong>التذاكر المباعة:</strong> 
+                                    ${event.capacity - event.available}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            loadTickets() {
+                const ticketsList = document.getElementById('tickets-list');
+                const tickets = ticketSystem.tickets;
+
+                if (tickets.length === 0) {
+                    ticketsList.innerHTML = '<tr><td colspan="7" class="text-center">لا توجد تذاكر محجوزة</td></tr>';
+                    return;
+                }
+
+                ticketsList.innerHTML = tickets.map(ticket => {
+                    const event = ticketSystem.getEvent(ticket.eventId);
+                    return `
+                        <tr>
+                            <td>${ticket.id.slice(-8).toUpperCase()}</td>
+                            <td>${event ? event.name : 'حدث محذوف'}</td>
+                            <td>${ticket.customerName}</td>
+                            <td>${ticket.customerEmail}</td>
+                            <td>${formatDate(ticket.bookingDate)}</td>
+                            <td>
+                                <span class="status-badge status-${ticket.status}">
+                                    ${ticket.status === 'confirmed' ? 'مؤكدة' : 'ملغية'}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn-view" onclick="adminViewTicket('${ticket.id}')">👁️</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            loadStats() {
+                const events = ticketSystem.events;
+                const tickets = ticketSystem.tickets;
+
+                document.getElementById('total-events').textContent = events.length;
+                document.getElementById('total-tickets').textContent = tickets.length;
+
+                const totalRevenue = tickets.reduce((sum, ticket) => sum + ticket.price, 0);
+                document.getElementById('total-revenue').textContent = formatCurrency(totalRevenue);
+
+                const totalCapacity = events.reduce((sum, event) => sum + event.capacity, 0);
+                const totalSold = events.reduce((sum, event) => sum + (event.capacity - event.available), 0);
+                const attendanceRate = totalCapacity > 0 ? Math.round((totalSold / totalCapacity) * 100) : 0;
+                document.getElementById('attendance-rate').textContent = attendanceRate + '%';
+
+                this.loadPopularEventsChart();
+            }
+
+            loadPopularEventsChart() {
+                const events = ticketSystem.events;
+                const popularEvents = events
+                    .map(event => ({
+                        name: event.name,
+                        sold: event.capacity - event.available,
+                        capacity: event.capacity
+                    }))
+                    .sort((a, b) => b.sold - a.sold)
+                    .slice(0, 5);
+
+                const chartContainer = document.getElementById('popular-events-chart');
+                chartContainer.innerHTML = popularEvents.map(event => `
+                    <div class="chart-bar">
+                        <div class="bar-label">${event.name}</div>
+                        <div class="bar-container">
+                            <div class="bar-fill" style="width: ${(event.sold / event.capacity) * 100}%">
+                                <span class="bar-text">${event.sold}/${event.capacity}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // تهيئة لوحة التحكم
+        let adminPanel;
+
+        function loadAdminPage() {
+            if (!adminPanel) {
+                adminPanel = new AdminPanel();
+            } else {
+                adminPanel.init();
+            }
+        }
+
+        // وظائف التبويبات
+        function openTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(button => button.classList.remove('active'));
+
+            document.getElementById(tabName).classList.add('active');
+            event.currentTarget.classList.add('active');
+            adminPanel.currentTab = tabName;
+
+            if (tabName === 'tickets-tab') {
+                adminPanel.loadTickets();
+            } else if (tabName === 'stats-tab') {
+                adminPanel.loadStats();
+            }
+        }
+
+        // وظائف إدارة الأحداث
+        function showEventModal(eventId = null) {
+            const modal = document.getElementById('event-modal');
+            const title = document.getElementById('event-modal-title');
+
+            if (eventId) {
+                title.textContent = 'تعديل الحدث';
+                const event = ticketSystem.getEvent(eventId);
+                if (event) {
+                    document.getElementById('event-id').value = event.id;
+                    document.getElementById('event-name').value = event.name;
+                    document.getElementById('event-description').value = event.description;
+                    document.getElementById('event-date').value = event.date;
+                    document.getElementById('event-time').value = event.time;
+                    document.getElementById('event-location').value = event.location;
+                    document.getElementById('event-price').value = event.price;
+                    document.getElementById('event-capacity').value = event.capacity;
+                }
+            } else {
+                title.textContent = 'إضافة حدث جديد';
+                document.getElementById('event-form').reset();
+                document.getElementById('event-id').value = '';
+            }
+
+            modal.style.display = 'block';
+        }
+
+        function closeEventModal() {
+            document.getElementById('event-modal').style.display = 'none';
+        }
+
+        function saveEvent() {
+            const eventId = document.getElementById('event-id').value;
+
+            const eventData = {
+                name: document.getElementById('event-name').value,
+                description: document.getElementById('event-description').value,
+                date: document.getElementById('event-date').value,
+                time: document.getElementById('event-time').value,
+                location: document.getElementById('event-location').value,
+                price: parseInt(document.getElementById('event-price').value),
+                capacity: parseInt(document.getElementById('event-capacity').value)
+            };
+
+            if (eventId) {
+                ticketSystem.updateEvent(eventId, eventData);
+                showAlert('تم تحديث الحدث بنجاح');
+            } else {
+                ticketSystem.addEvent(eventData);
+                showAlert('تم إضافة الحدث بنجاح');
+            }
+
+            closeEventModal();
+            adminPanel.loadEvents();
+            adminPanel.loadStats();
+        }
+
+        function editEvent(eventId) {
+            showEventModal(eventId);
+        }
+
+        function deleteEvent(eventId) {
+            if (confirm('هل أنت متأكد من حذف هذا الحدث؟ سيتم حذف جميع التذاكر المرتبطة به.')) {
+                ticketSystem.deleteEvent(eventId);
+                showAlert('تم حذف الحدث بنجاح', 'success');
+                adminPanel.loadEvents();
+                adminPanel.loadStats();
+            }
+        }
+
+        function adminViewTicket(ticketId) {
+            showPage('ticket', { ticketId: ticketId });
+        }
+
+        // إغلاق النموذج عند النقر خارج المحتوى
+        window.onclick = function(event) {
+            const modal = document.getElementById('event-modal');
+            if (event.target === modal) {
+                closeEventModal();
+            }
+        }
+
+        // تهيئة التطبيق
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('تم تحميل التطبيق بنجاح');
+            showPage('home');
+        });
+    </script>
+</body>
+</html>
